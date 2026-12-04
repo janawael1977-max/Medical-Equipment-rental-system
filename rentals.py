@@ -1,7 +1,7 @@
 # Rental Management 
 
 rentals = []
-def calculate_rentals_cost(daily_rate, days):
+def calculate_rental_cost(daily_rate, days):
     return daily_rate * days 
 
 
