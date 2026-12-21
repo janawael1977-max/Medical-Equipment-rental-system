@@ -1,6 +1,8 @@
 import json
 import os
 from datetime import datetime
+from database import read_number
+from equipment import load_equipment, find_equipment, print_equipment
 
 FILE_NAME = "sterilization.json"
 
@@ -49,8 +51,16 @@ def generate_sterilization_id(data):
 def add_sterilization():
     data = load_data()
 
-    equipment_id = input("Enter Equipment ID: ").strip()
-    equipment_name = input("Enter Equipment Name: ").strip()
+    items = load_equipment()
+    print_equipment(items)
+    item = find_equipment(items, read_number("Enter Equipment ID: "))
+
+    if item is None:
+        print("Equipment not found!")
+        return
+
+    equipment_id = str(item["id"])
+    equipment_name = item["name"]
     responsible_person = input("Enter Responsible Person: ").strip()
     sterilization_date = input("Enter Date (YYYY-MM-DD): ").strip()
 
@@ -163,7 +173,7 @@ def sterilization_menu():
         print("2. View Sterilization Records")
         print("3. Search Sterilization Record")
         print("4. Update Sterilization Status")
-        print("5. Exit")
+        print("5. Back")
 
         try:
             choice = int(input("Enter your choice: "))
@@ -181,7 +191,6 @@ def sterilization_menu():
                 update_sterilization_status()
 
             elif choice == 5:
-                print("Goodbye!")
                 break
 
             else:
@@ -193,6 +202,8 @@ def sterilization_menu():
 
 if __name__ == "__main__":
     sterilization_menu()
+
+
 
 
 
