@@ -4,10 +4,14 @@ from database import load_data, save_data, next_id, read_number
 FILE_NAME = "equipment.json"
 
 DEFAULT_EQUIPMENT = [
-    {"id": 1, "name": "Wheelchair", "daily_rate": 50.0, "quantity": 5},
+    {"id": 1, "name": "Electric Wheelchair", "daily_rate": 100.0, "quantity": 3},
     {"id": 2, "name": "Hospital Bed", "daily_rate": 150.0, "quantity": 3},
-    {"id": 3, "name": "Oxygen Concentrator", "daily_rate": 120.0, "quantity": 4},
-    {"id": 4, "name": "Walker", "daily_rate": 20.0, "quantity": 8},
+    {"id": 3, "name": "Walker", "daily_rate": 20.0, "quantity": 8},
+    {"id": 4, "name": "Crutches", "daily_rate": 15.0, "quantity": 10},
+    {"id": 5, "name": "Oxygen Concentrator", "daily_rate": 120.0, "quantity": 4},
+    {"id": 6, "name": "Nebulizer", "daily_rate": 30.0, "quantity": 6},
+    {"id": 7, "name": "Suction Machine", "daily_rate": 60.0, "quantity": 4},
+    {"id": 8, "name": "Patient Lift", "daily_rate": 130.0, "quantity": 2},
 ]
 
 
@@ -108,5 +112,7 @@ def equipment_menu():
             break
         else:
             print("Invalid choice!")
+
+
 
 
