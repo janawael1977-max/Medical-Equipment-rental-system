@@ -1,6 +1,7 @@
 import json
 import os
 from datetime import datetime
+from database import load_data as rental_data
 
 FILE_NAME = "payments.json"
 
@@ -51,13 +52,24 @@ def add_payment():
 
     try:
         rental_id = input("Enter Rental ID: ").strip()
-        customer_name = input("Enter Customer Name: ").strip()
 
-        if not rental_id or not customer_name:
-            print("All fields are required!")
+        rental = None
+        for r in rental_data("rentals.json"):
+            if str(r["id"]) == rental_id:
+                rental = r
+
+        if rental is None:
+            print("Rental not found!")
             return
 
-        total_cost = float(input("Enter Total Rental Cost: "))
+        if any(p["rental_id"] == rental_id for p in data):
+            print("This rental already has a payment. Use Update Payment.")
+            return
+
+        customer_name = rental["customer"]
+        total_cost = rental["total"]
+        print("Customer:", customer_name, "| Total Cost:", total_cost)
+
         amount_paid = float(input("Enter Amount Paid: "))
 
         if total_cost <= 0 or amount_paid < 0:
@@ -210,7 +222,7 @@ def payment_menu():
         print("3. Search Payment")
         print("4. Update Payment")
         print("5. Generate Invoice")
-        print("6. Exit")
+        print("6. Back")
 
         try:
             choice = int(input("Enter your choice: "))
@@ -231,7 +243,6 @@ def payment_menu():
                 generate_invoice()
 
             elif choice == 6:
-                print("Goodbye!")
                 break
 
             else:
@@ -243,4 +254,6 @@ def payment_menu():
 
 if __name__ == "__main__":
     payment_menu()
+
+
 
