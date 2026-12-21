@@ -86,9 +86,22 @@ def return_equipment():
                 item["quantity"] += 1
                 save_equipment(items)
             save_data(FILE_NAME, rentals)
+            update_invoice(r)
             print("Equipment returned! Final Total:", r["total"])
             return
     print("ID not found.")
+
+
+def update_invoice(rental):
+    """Keep the invoice correct if a late fee was added."""
+    payments = load_data("payments.json")
+    for p in payments:
+        if p["rental_id"] == str(rental["id"]):
+            p["total_cost"] = rental["total"]
+            p["remaining_amount"] = round(rental["total"] - p["amount_paid"], 2)
+            if p["remaining_amount"] > 0:
+                p["payment_status"] = "Partially Paid" if p["amount_paid"] else "Unpaid"
+            save_data("payments.json", payments)
 
 
 def total_revenue():
@@ -131,6 +144,8 @@ def rental_menu():
 
 if __name__ == "__main__":
     rental_menu()
+
+
 
 
 
