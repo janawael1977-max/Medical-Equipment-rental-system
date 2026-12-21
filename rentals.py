@@ -1,80 +1,100 @@
-# Rental Management 
+# Rental Management
+from database import load_data, save_data, next_id, read_number
+from equipment import load_equipment, save_equipment, find_equipment, print_equipment
+from customers import list_customers, print_customers
 
-rentals = []
-inventory = {"Camera": 3, "Tripod": 5, "Drone": 2, "Microphone": 4}
+FILE_NAME = "rentals.json"
+
 
 def calculate_rental_cost(daily_rate, days):
     total = daily_rate * days
     if days >= 7:
         total = total * 0.9  # خصم 10% لو 7 أيام أو أكتر
-    return total
+    return round(total, 2)
+
 
 def view_inventory():
     print("\nAvailable Equipment:")
-    for eq, qty in inventory.items():
-        print(eq, ":", qty)
+    print_equipment(load_equipment())
+
 
 def create_rental():
-    view_inventory()
-    rental_id = len(rentals) + 1
-    customer = input("customer name:  ")
-    equipment = input("Equipment name:  ")
+    print_customers()
+    customer_id = read_number("Customer ID: ")
+    customer = None
+    for c in list_customers():
+        if c["id"] == customer_id:
+            customer = c
+    if customer is None:
+        print("Customer not found! Add the customer first.")
+        return
 
-    if equipment not in inventory or inventory[equipment] <= 0:
+    view_inventory()
+    items = load_equipment()
+    item = find_equipment(items, read_number("Equipment ID: "))
+    if item is None or item["quantity"] <= 0:
         print("Equipment not available!")
         return
 
-    rate = float(input("Daily rate:  "))
-    days = int(input("days:  "))
-
-    total = calculate_rental_cost(rate, days)
-    inventory[equipment] -= 1
-
-    rentals.append({
-        "id": rental_id,
-        "customer": customer,
-        "equipment": equipment,
-        "rate": rate,
+    days = read_number("Days: ", int, 1)
+    rentals = load_data(FILE_NAME)
+    rental = {
+        "id": next_id(rentals),
+        "customer_id": customer["id"],
+        "customer": customer["name"],
+        "equipment_id": item["id"],
+        "equipment": item["name"],
+        "rate": item["daily_rate"],
         "days": days,
-        "total": total, 
-        "status": "Active"
-    })
-    print("Rental created! ID:", rental_id, "| Total:", total) 
+        "total": calculate_rental_cost(item["daily_rate"], days),
+        "status": "Active",
+    }
+    item["quantity"] -= 1
+    rentals.append(rental)
+    if save_data(FILE_NAME, rentals) and save_equipment(items):
+        print("Rental created! ID:", rental["id"], "| Total:", rental["total"])
+
 
 def view_rentals():
-    if len(rentals) == 0:
+    rentals = load_data(FILE_NAME)
+    if not rentals:
         print("No rentals yet.")
         return
+    for r in rentals:
+        print(r["id"], "-", r["customer"], "-", r["equipment"], "-",
+              r["total"], "EGP -", r["status"])
 
-    for item in rentals:
-        print(item["id"], "-", item["customer"], "-", item["equipment"], "-", item["status"])
 
 def return_equipment():
-    target_id = int(input("Enter Rental ID: "))
-    for item in rentals:
-        if item["id"] == target_id:
-            if item["status"] == "Returned":
+    rentals = load_data(FILE_NAME)
+    target_id = read_number("Enter Rental ID: ")
+    for r in rentals:
+        if r["id"] == target_id:
+            if r["status"] == "Returned":
                 print("Already returned!")
                 return
-
-            actual_days = int(input("Actual days used: "))
-            if actual_days > item["days"]:
-                extra_days = actual_days - item["days"]
-                late_fee = extra_days * item["rate"] * 1.5
-                item["total"] += late_fee
+            actual_days = read_number("Actual days used: ", int, 1)
+            if actual_days > r["days"]:
+                late_fee = (actual_days - r["days"]) * r["rate"] * 1.5
+                r["total"] = round(r["total"] + late_fee, 2)
                 print("Late fee added:", late_fee)
+            r["status"] = "Returned"
 
-            item["status"] = "Returned"
-            inventory[item["equipment"]] += 1
-            print("Equipment returned! Final Total:", item["total"])
+            items = load_equipment()
+            item = find_equipment(items, r["equipment_id"])
+            if item is not None:
+                item["quantity"] += 1
+                save_equipment(items)
+            save_data(FILE_NAME, rentals)
+            print("Equipment returned! Final Total:", r["total"])
             return
     print("ID not found.")
 
+
 def total_revenue():
-    total = 0
-    for item in rentals:
-        total += item["total"]
-    print("Total Revenue:", total)
+    total = sum(r["total"] for r in load_data(FILE_NAME))
+    print("Total Revenue:", round(total, 2), "EGP")
+
 
 def rental_menu():
     while True:
@@ -85,9 +105,9 @@ def rental_menu():
         print("4. Calculate Rental Cost")
         print("5. View Inventory")
         print("6. Total Revenue")
-        print("7. Exit")
+        print("7. Back")
 
-        choice = input("Choose: ")
+        choice = input("Choose: ").strip()
 
         if choice == "1":
             create_rental()
@@ -96,15 +116,21 @@ def rental_menu():
         elif choice == "3":
             return_equipment()
         elif choice == "4":
-            r = float(input("Daily rate: "))
-            d = int(input("Days: "))
-            print("Total Cost:", calculate_rental_cost(r, d))
+            rate = read_number("Daily rate: ", float, 1)
+            days = read_number("Days: ", int, 1)
+            print("Total Cost:", calculate_rental_cost(rate, days))
         elif choice == "5":
             view_inventory()
         elif choice == "6":
             total_revenue()
         elif choice == "7":
             break
+        else:
+            print("Invalid choice!")
 
-rental_menu()
+
+if __name__ == "__main__":
+    rental_menu()
+
+
 
