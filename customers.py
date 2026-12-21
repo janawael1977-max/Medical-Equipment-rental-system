@@ -167,24 +167,53 @@ def delete_customer(customer_id):
     return _save_customers(remaining)
 
 
+# ---------- القائمة ----------
+
+def customers_menu():
+    while True:
+        print("\nCustomer Management")
+        print("1. Add Customer")
+        print("2. View Customers")
+        print("3. Search Customer")
+        print("4. Update Customer")
+        print("5. Delete Customer")
+        print("6. Back")
+        choice = input("Choose: ").strip()
+
+        if choice == "1":
+            new_id = add_customer(input("Name: "), input("Phone: "), input("Address: "))
+            if new_id:
+                print("Customer added! ID:", new_id)
+        elif choice == "2":
+            print_customers()
+        elif choice == "3":
+            results = search_customer(input("Name or phone: "))
+            for c in results:
+                print(c["id"], "-", c["name"], "-", c["phone"], "-", c["address"])
+            if not results:
+                print("No results.")
+        elif choice in ("4", "5"):
+            text = input("Customer ID: ").strip()
+            if not text.isdecimal():
+                print("Invalid ID!")
+            elif choice == "4":
+                print("Leave empty to keep the old value.")
+                name = input("New name: ").strip() or None
+                phone = input("New phone: ").strip() or None
+                address = input("New address: ").strip() or None
+                if update_customer(int(text), name, phone, address):
+                    print("Customer updated!")
+            elif delete_customer(int(text)):
+                print("Customer deleted!")
+        elif choice == "6":
+            break
+        else:
+            print("Invalid choice!")
+
+
 # ---------- تجربة سريعة ----------
 
 if __name__ == "__main__":
-    print("تجربة إدارة العملاء")
-    new_id = add_customer("أحمد علي", "01012345678", "مدينة نصر")
-    print("تمت الإضافة، id =", new_id)
+    customers_menu()
 
-    add_customer("منى حسن", "01198765432", "المعادي")
-    print_customers()
 
-    print("\nبحث عن 'منى':")
-    for c in search_customer("منى"):
-        print(c)
-
-    update_customer(new_id, address="التجمع الخامس")
-    print("\nبعد التعديل:")
-    print_customers()
-
-    delete_customer(new_id)
-    print("\nبعد الحذف:")
-    print_customers()
