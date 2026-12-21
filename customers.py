@@ -10,6 +10,7 @@ Medical Equipment & Home Care Rental System
 
 import json
 import os
+from database import load_data
 
 CUSTOMERS_FILE = "customers.json"
 
@@ -203,6 +204,9 @@ def customers_menu():
                 address = input("New address: ").strip() or None
                 if update_customer(int(text), name, phone, address):
                     print("Customer updated!")
+            elif any(r["customer_id"] == int(text) and r["status"] == "Active"
+                     for r in load_data("rentals.json")):
+                print("Cannot delete: this customer has an active rental.")
             elif delete_customer(int(text)):
                 print("Customer deleted!")
         elif choice == "6":
@@ -215,5 +219,7 @@ def customers_menu():
 
 if __name__ == "__main__":
     customers_menu()
+
+
 
 
